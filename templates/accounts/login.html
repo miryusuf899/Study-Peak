@@ -1,10 +1,33 @@
 {% extends 'base.html' %}
 {% load static %}
-
-{% block title %}Login — StudyPeak{% endblock %}
+{% load i18n %} {% block title %}{% translate "Login" %} — StudyPeak{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<style>
+    /* Легкие стили для аккуратного селектора языков */
+    .language-selector-wrap {
+        margin-top: 24px;
+        text-align: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding-top: 16px;
+    }
+    .lang-select {
+        background: #1a1f2c; /* Подстройте под ваш темный фон auth-card */
+        color: #94a3b8;
+        border: 1px solid #334155;
+        padding: 6px 12px;
+        border-radius: 6px;
+        outline: none;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+    .lang-select:hover {
+        border-color: #475569;
+        color: #f8fafc;
+    }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -17,22 +40,22 @@
         </div>
 
         <div class="auth-header">
-            <h1 class="auth-title">Welcome back</h1>
-            <p class="auth-subtitle">Sign in to your account to continue</p>
+            <h1 class="auth-title">{% translate "Welcome back" %}</h1>
+            <p class="auth-subtitle">{% translate "Sign in to your account to continue" %}</p>
         </div>
 
         <form method="post" class="auth-form">
             {% csrf_token %}
 
             <div class="form-group">
-                <label class="form-label">Username</label>
+                <label class="form-label">{% translate "Username" %}</label>
                 <div class="input-icon-wrap">
                     <i class="fa-solid fa-user input-icon"></i>
                     <input
                         type="text"
                         name="username"
                         class="form-input input-with-icon"
-                        placeholder="Enter your username"
+                        placeholder="{% translate 'Enter your username' %}"
                         value="{{ request.POST.username }}"
                         autocomplete="username"
                         required
@@ -42,8 +65,8 @@
 
             <div class="form-group">
                 <div class="flex-between mb-8">
-                    <label class="form-label" style="margin-bottom:0">Password</label>
-                    <a href="{% url 'reset_request' %}" class="auth-link text-sm">Forgot password?</a>
+                    <label class="form-label" style="margin-bottom:0">{% translate "Password" %}</label>
+                    <a href="{% url 'reset_request' %}" class="auth-link text-sm">{% translate "Forgot password?" %}</a>
                 </div>
                 <div class="input-icon-wrap">
                     <i class="fa-solid fa-lock input-icon"></i>
@@ -52,7 +75,7 @@
                         name="password"
                         id="passwordInput"
                         class="form-input input-with-icon input-with-icon-right"
-                        placeholder="Enter your password"
+                        placeholder="{% translate 'Enter your password' %}"
                         autocomplete="current-password"
                         required
                     >
@@ -64,17 +87,34 @@
 
             <button type="submit" class="btn btn-primary btn-block btn-lg">
                 <i class="fa-solid fa-right-to-bracket"></i>
-                Sign in
+                {% translate "Sign in" %}
             </button>
         </form>
 
         <div class="auth-divider">
-            <span>Don't have an account?</span>
+            <span>{% translate "Don't have an account?" %}</span>
         </div>
 
         <a href="{% url 'register' %}" class="btn btn-secondary btn-block">
-            Create account
+            {% translate "Create account" %}
         </a>
+
+        <div class="language-selector-wrap">
+            <form action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+                <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                
+                <select name="language" class="lang-select" onchange="this.form.submit()">
+                    {% get_current_language as LANGUAGE_CODE %}
+                    {% get_available_languages as LANGUAGES %}
+                    {% for lang in LANGUAGES %}
+                        <option value="{{ lang.0 }}" {% if lang.0 == LANGUAGE_CODE %}selected{% endif %}>
+                            {{ lang.1 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
 
     </div>
 </div>
